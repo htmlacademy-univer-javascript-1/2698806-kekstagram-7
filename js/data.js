@@ -51,4 +51,9 @@ const createPhotoDescription = (index) => {
 
 const generatePhotos = () => Array.from({ length: PHOTOS_COUNT }, (_, index) => createPhotoDescription(index + 1));
 
-export { generatePhotos };
+// Создаем сам массив из 25 объектов, который требует Академия
+const photosData = generatePhotos();
+
+// Экспортируем не функцию генерации, а именно готовый массив с данными!
+export { photosData };
+

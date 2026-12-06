@@ -1,3 +1,2 @@
-import { generatePhotos } from './data.js';
-
-generatePhotos();
+/* eslint-disable no-unused-vars */
+import { photosData } from './data.js';
