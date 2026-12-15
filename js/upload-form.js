@@ -7,6 +7,8 @@ import { showSuccessNotification, showErrorNotification, isNotificationOpen } fr
 const MAXIMUM_HASHTAGS_COUNT = 5;
 const MAXIMUM_DESCRIPTION_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+const ALLOWED_FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 
 const ValidatorPriority = {
   HASHTAG_SYNTAX: 3,
@@ -29,10 +31,14 @@ const SubmitButtonText = {
 const uploadFormElement = document.querySelector('.img-upload__form');
 const uploadInputElement = uploadFormElement.querySelector('.img-upload__input');
 const uploadOverlayElement = uploadFormElement.querySelector('.img-upload__overlay');
+const previewImageElement = uploadFormElement.querySelector('.img-upload__preview img');
+const effectPreviewElements = uploadFormElement.querySelectorAll('.effects__preview');
 const closeButtonElement = uploadFormElement.querySelector('.img-upload__cancel');
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
 const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
+
+let currentPreviewUrl = null;
 
 const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
@@ -84,6 +90,37 @@ pristine.addValidator(
   ValidationError.DESCRIPTION_TOO_LONG
 );
 
+const isValidImageFile = (file) => {
+  const fileName = file.name.toLowerCase();
+
+  return ALLOWED_FILE_EXTENSIONS.some((extension) => fileName.endsWith(extension));
+};
+
+const updatePreviewImage = (file) => {
+  if (currentPreviewUrl) {
+    URL.revokeObjectURL(currentPreviewUrl);
+  }
+
+  currentPreviewUrl = URL.createObjectURL(file);
+  previewImageElement.src = currentPreviewUrl;
+
+  effectPreviewElements.forEach((effectPreviewElement) => {
+    effectPreviewElement.style.backgroundImage = `url(${currentPreviewUrl})`;
+  });
+};
+
+const resetPreviewImage = () => {
+  previewImageElement.src = DEFAULT_PREVIEW_SRC;
+  effectPreviewElements.forEach((effectPreviewElement) => {
+    effectPreviewElement.style.removeProperty('background-image');
+  });
+
+  if (currentPreviewUrl) {
+    URL.revokeObjectURL(currentPreviewUrl);
+    currentPreviewUrl = null;
+  }
+};
+
 const isTextFieldFocused = () => document.activeElement === hashtagsInputElement || document.activeElement === descriptionInputElement;
 
 const toggleSubmitButton = (isDisabled) => {
@@ -95,6 +132,7 @@ const closeUploadModal = () => {
   uploadFormElement.reset();
   resetScale();
   resetEffects();
+  resetPreviewImage();
   pristine.reset();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -115,6 +153,13 @@ const openUploadModal = () => {
 };
 
 const onUploadInputChange = () => {
+  const selectedFile = uploadInputElement.files[0];
+
+  if (!selectedFile || !isValidImageFile(selectedFile)) {
+    return;
+  }
+
+  updatePreviewImage(selectedFile);
   openUploadModal();
 };
 
