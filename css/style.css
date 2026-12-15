@@ -697,6 +697,20 @@ main {
   border-radius: 5px;
 }
 
+.img-upload__field-wrapper--error {
+  width: 450px;
+  margin: 4px auto 12px;
+  padding: 6px 10px;
+
+  font-size: 13px;
+  line-height: 1.3;
+  text-transform: none;
+  color: #ffffff;
+
+  background-color: #c9302c;
+  border-radius: 5px;
+}
+
 
 /**
  * Кнопка для отправки изображения
