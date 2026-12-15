@@ -1,4 +1,4 @@
 import { createPhotoDescriptions } from './data.js';
-import { renderThumbnails } from './thumbnails.js';
+import { renderGallery } from './gallery.js';
 
-renderThumbnails(createPhotoDescriptions());
+renderGallery(createPhotoDescriptions());
