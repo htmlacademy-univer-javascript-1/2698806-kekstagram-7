@@ -1,3 +1,5 @@
+const ESCAPE_KEY = 'Escape';
+
 const getRandomInteger = (lowerBound, upperBound) => {
   const start = Math.ceil(Math.min(lowerBound, upperBound));
   const finish = Math.floor(Math.max(lowerBound, upperBound));
@@ -17,4 +19,6 @@ const createCounter = () => {
   };
 };
 
-export { getRandomInteger, getRandomArrayItem, createCounter };
+const isEscapeKey = (evt) => evt.key === ESCAPE_KEY;
+
+export { getRandomInteger, getRandomArrayItem, createCounter, isEscapeKey };
