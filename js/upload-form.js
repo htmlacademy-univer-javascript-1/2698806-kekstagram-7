@@ -1,6 +1,8 @@
 import { isEscapeKey } from './util.js';
 import { setupScale, resetScale } from './upload-scale.js';
 import { setupEffects, resetEffects } from './upload-effects.js';
+import { sendPhoto } from './api.js';
+import { showSuccessNotification, showErrorNotification, isNotificationOpen } from './notifications.js';
 
 const MAXIMUM_HASHTAGS_COUNT = 5;
 const MAXIMUM_DESCRIPTION_LENGTH = 140;
@@ -19,12 +21,18 @@ const ValidationError = {
   DESCRIPTION_TOO_LONG: `Длина комментария не может превышать ${MAXIMUM_DESCRIPTION_LENGTH} символов`,
 };
 
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Публикую...',
+};
+
 const uploadFormElement = document.querySelector('.img-upload__form');
 const uploadInputElement = uploadFormElement.querySelector('.img-upload__input');
 const uploadOverlayElement = uploadFormElement.querySelector('.img-upload__overlay');
 const closeButtonElement = uploadFormElement.querySelector('.img-upload__cancel');
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
+const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
@@ -78,6 +86,11 @@ pristine.addValidator(
 
 const isTextFieldFocused = () => document.activeElement === hashtagsInputElement || document.activeElement === descriptionInputElement;
 
+const toggleSubmitButton = (isDisabled) => {
+  submitButtonElement.disabled = isDisabled;
+  submitButtonElement.textContent = isDisabled ? SubmitButtonText.SENDING : SubmitButtonText.IDLE;
+};
+
 const closeUploadModal = () => {
   uploadFormElement.reset();
   resetScale();
@@ -89,7 +102,7 @@ const closeUploadModal = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (isEscapeKey(evt) && !isTextFieldFocused()) {
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !isNotificationOpen()) {
     evt.preventDefault();
     closeUploadModal();
   }
@@ -111,11 +124,26 @@ const onCloseButtonClick = (evt) => {
 };
 
 const onUploadFormSubmit = (evt) => {
-  const isValid = pristine.validate();
+  evt.preventDefault();
 
-  if (!isValid) {
-    evt.preventDefault();
+  if (!pristine.validate()) {
+    return;
   }
+
+  pristine.reset();
+  toggleSubmitButton(true);
+
+  sendPhoto(new FormData(evt.target))
+    .then(() => {
+      closeUploadModal();
+      showSuccessNotification();
+    })
+    .catch(() => {
+      showErrorNotification();
+    })
+    .finally(() => {
+      toggleSubmitButton(false);
+    });
 };
 
 const setupUploadForm = () => {
