@@ -1,2 +1,3 @@
-import './data.js';
-// Финальная проверка пулреквеста
+import { createPhotoDescriptions } from './data.js';
+
+createPhotoDescriptions();
