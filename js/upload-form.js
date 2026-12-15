@@ -1,4 +1,6 @@
 import { isEscapeKey } from './util.js';
+import { setupScale, resetScale } from './upload-scale.js';
+import { setupEffects, resetEffects } from './upload-effects.js';
 
 const MAXIMUM_HASHTAGS_COUNT = 5;
 const MAXIMUM_DESCRIPTION_LENGTH = 140;
@@ -78,6 +80,8 @@ const isTextFieldFocused = () => document.activeElement === hashtagsInputElement
 
 const closeUploadModal = () => {
   uploadFormElement.reset();
+  resetScale();
+  resetEffects();
   pristine.reset();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -115,6 +119,8 @@ const onUploadFormSubmit = (evt) => {
 };
 
 const setupUploadForm = () => {
+  setupScale();
+  setupEffects();
   uploadInputElement.addEventListener('change', onUploadInputChange);
   closeButtonElement.addEventListener('click', onCloseButtonClick);
   uploadFormElement.addEventListener('submit', onUploadFormSubmit);
