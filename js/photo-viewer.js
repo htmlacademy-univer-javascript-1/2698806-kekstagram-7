@@ -1,16 +1,20 @@
 import { isEscapeKey } from './util.js';
 
 const AVATAR_SIZE = 35;
+const COMMENTS_BATCH_SIZE = 5;
 
 const bigPictureElement = document.querySelector('.big-picture');
 const previewImageElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
+const commentsShownElement = bigPictureElement.querySelector('.social__comment-shown-count');
 const commentsTotalElement = bigPictureElement.querySelector('.comments-count');
 const commentsListElement = bigPictureElement.querySelector('.social__comments');
 const captionElement = bigPictureElement.querySelector('.social__caption');
-const commentCountElement = bigPictureElement.querySelector('.social__comment-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 const closeButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
+
+let currentComments = [];
+let shownCommentsCount = 0;
 
 const createCommentElement = ({ avatar, name, message }) => {
   const commentItemElement = document.createElement('li');
@@ -32,20 +36,26 @@ const createCommentElement = ({ avatar, name, message }) => {
   return commentItemElement;
 };
 
-const renderComments = (comments) => {
+const renderNextCommentsBatch = () => {
+  const nextComments = currentComments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_BATCH_SIZE);
   const commentsFragment = document.createDocumentFragment();
 
-  comments.forEach((comment) => {
+  nextComments.forEach((comment) => {
     commentsFragment.append(createCommentElement(comment));
   });
 
-  commentsListElement.replaceChildren(commentsFragment);
+  commentsListElement.append(commentsFragment);
+  shownCommentsCount += nextComments.length;
+  commentsShownElement.textContent = shownCommentsCount;
+  commentsLoaderElement.classList.toggle('hidden', shownCommentsCount >= currentComments.length);
 };
 
 const closePhotoViewer = () => {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  currentComments = [];
+  shownCommentsCount = 0;
 };
 
 function onDocumentKeydown(evt) {
@@ -59,6 +69,10 @@ const onCloseButtonClick = () => {
   closePhotoViewer();
 };
 
+const onCommentsLoaderClick = () => {
+  renderNextCommentsBatch();
+};
+
 const openPhotoViewer = ({ url, description, likes, comments }) => {
   previewImageElement.src = url;
   previewImageElement.alt = description;
@@ -66,15 +80,17 @@ const openPhotoViewer = ({ url, description, likes, comments }) => {
   commentsTotalElement.textContent = comments.length;
   captionElement.textContent = description;
 
-  renderComments(comments);
+  currentComments = comments;
+  shownCommentsCount = 0;
+  commentsListElement.replaceChildren();
+  renderNextCommentsBatch();
 
-  commentCountElement.classList.add('hidden');
-  commentsLoaderElement.classList.add('hidden');
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
 };
 
 closeButtonElement.addEventListener('click', onCloseButtonClick);
+commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
 export { openPhotoViewer };
