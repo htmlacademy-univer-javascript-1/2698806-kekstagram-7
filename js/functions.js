@@ -1,5 +1,8 @@
 /* eslint-disable no-unused-vars */
 
+const MINUTES_PER_HOUR = 60;
+const DECIMAL_RADIX = 10;
+
 // 1. Функция для проверки длины строки
 function checkStringLength(string, maxLength) {
   return string.length <= maxLength;
@@ -28,5 +31,20 @@ function extractDigits(input) {
     return NaN;
   }
 
-  return parseInt(result, 10);
+  return parseInt(result, DECIMAL_RADIX);
+}
+
+function convertTimeToMinutes(timeText) {
+  const [hours, minutes] = timeText.split(':').map((value) => parseInt(value, DECIMAL_RADIX));
+
+  return hours * MINUTES_PER_HOUR + minutes;
+}
+
+function isMeetingWithinWorkday(workdayStart, workdayEnd, meetingStart, meetingDuration) {
+  const workdayStartMinutes = convertTimeToMinutes(workdayStart);
+  const workdayEndMinutes = convertTimeToMinutes(workdayEnd);
+  const meetingStartMinutes = convertTimeToMinutes(meetingStart);
+  const meetingEndMinutes = meetingStartMinutes + meetingDuration;
+
+  return meetingStartMinutes >= workdayStartMinutes && meetingEndMinutes <= workdayEndMinutes;
 }
