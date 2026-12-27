@@ -68,7 +68,7 @@ const onSliderUpdate = () => {
 };
 
 const applyEffect = (effectName) => {
-  currentEffect = effects[effectName] || effects[DEFAULT_EFFECT];
+  currentEffect = effects[effectName];
 
   if (currentEffect === effects[DEFAULT_EFFECT]) {
     effectLevelContainerElement.classList.add('hidden');
@@ -121,9 +121,19 @@ const setupEffects = () => {
     },
   });
 
-  sliderElement.noUiSlider.on('update', onSliderUpdate);
-  effectsListElement.addEventListener('change', onEffectsListChange);
   resetEffects();
 };
 
-export { setupEffects, resetEffects };
+const activateEffects = () => {
+  resetEffects();
+  sliderElement.noUiSlider.on('update', onSliderUpdate);
+  effectsListElement.addEventListener('change', onEffectsListChange);
+};
+
+const deactivateEffects = () => {
+  sliderElement.noUiSlider.off('update');
+  effectsListElement.removeEventListener('change', onEffectsListChange);
+  resetEffects();
+};
+
+export { setupEffects, activateEffects, deactivateEffects };

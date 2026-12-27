@@ -50,10 +50,16 @@ const renderNextCommentsBatch = () => {
   commentsLoaderElement.classList.toggle('hidden', shownCommentsCount >= currentComments.length);
 };
 
+const onCommentsLoaderClick = () => {
+  renderNextCommentsBatch();
+};
+
 const closePhotoViewer = () => {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.removeEventListener('click', onCloseButtonClick);
+  commentsLoaderElement.removeEventListener('click', onCommentsLoaderClick);
   currentComments = [];
   shownCommentsCount = 0;
 };
@@ -65,13 +71,9 @@ function onDocumentKeydown(evt) {
   }
 }
 
-const onCloseButtonClick = () => {
+function onCloseButtonClick() {
   closePhotoViewer();
-};
-
-const onCommentsLoaderClick = () => {
-  renderNextCommentsBatch();
-};
+}
 
 const openPhotoViewer = ({ url, description, likes, comments }) => {
   previewImageElement.src = url;
@@ -88,9 +90,8 @@ const openPhotoViewer = ({ url, description, likes, comments }) => {
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.addEventListener('click', onCloseButtonClick);
+  commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 };
-
-closeButtonElement.addEventListener('click', onCloseButtonClick);
-commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
 export { openPhotoViewer };

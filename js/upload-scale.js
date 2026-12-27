@@ -6,38 +6,40 @@ const ScaleSetting = {
 };
 
 const PERCENT_DIVISOR = 100;
+const DECIMAL_RADIX = 10;
 
 const smallerButtonElement = document.querySelector('.scale__control--smaller');
 const biggerButtonElement = document.querySelector('.scale__control--bigger');
 const scaleValueElement = document.querySelector('.scale__control--value');
 const previewImageElement = document.querySelector('.img-upload__preview img');
 
-let currentScale = ScaleSetting.DEFAULT;
-
 const applyScale = (scaleValue) => {
-  currentScale = scaleValue;
   scaleValueElement.value = `${scaleValue}%`;
   previewImageElement.style.transform = `scale(${scaleValue / PERCENT_DIVISOR})`;
 };
 
+const getCurrentScale = () => parseInt(scaleValueElement.value, DECIMAL_RADIX);
+
 const onSmallerButtonClick = () => {
-  const nextScale = Math.max(ScaleSetting.MINIMUM, currentScale - ScaleSetting.STEP);
+  const nextScale = Math.max(ScaleSetting.MINIMUM, getCurrentScale() - ScaleSetting.STEP);
   applyScale(nextScale);
 };
 
 const onBiggerButtonClick = () => {
-  const nextScale = Math.min(ScaleSetting.MAXIMUM, currentScale + ScaleSetting.STEP);
+  const nextScale = Math.min(ScaleSetting.MAXIMUM, getCurrentScale() + ScaleSetting.STEP);
   applyScale(nextScale);
 };
 
-const resetScale = () => {
+const activateScale = () => {
+  applyScale(ScaleSetting.DEFAULT);
+  smallerButtonElement.addEventListener('click', onSmallerButtonClick);
+  biggerButtonElement.addEventListener('click', onBiggerButtonClick);
+};
+
+const deactivateScale = () => {
+  smallerButtonElement.removeEventListener('click', onSmallerButtonClick);
+  biggerButtonElement.removeEventListener('click', onBiggerButtonClick);
   applyScale(ScaleSetting.DEFAULT);
 };
 
-const setupScale = () => {
-  smallerButtonElement.addEventListener('click', onSmallerButtonClick);
-  biggerButtonElement.addEventListener('click', onBiggerButtonClick);
-  resetScale();
-};
-
-export { setupScale, resetScale };
+export { activateScale, deactivateScale };

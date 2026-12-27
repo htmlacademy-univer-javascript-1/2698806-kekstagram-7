@@ -12,7 +12,9 @@ const FilterType = {
 const filtersContainerElement = document.querySelector('.img-filters');
 const filtersFormElement = filtersContainerElement.querySelector('.img-filters__form');
 
+let activeButtonElement = filtersFormElement.querySelector('.img-filters__button--active');
 let sourcePhotos = [];
+let discussedPhotos = [];
 let activeFilter = FilterType.DEFAULT;
 let renderCallback = null;
 let isFilterRenderScheduled = false;
@@ -35,28 +37,24 @@ const getFilteredPhotos = () => {
     case FilterType.RANDOM:
       return shufflePhotos(sourcePhotos).slice(0, RANDOM_PHOTOS_COUNT);
     case FilterType.DISCUSSED:
-      return sourcePhotos.slice().sort(comparePhotosByComments);
+      return discussedPhotos;
     default:
-      return sourcePhotos.slice();
+      return sourcePhotos;
   }
 };
 
 const debouncedRenderPhotos = debounce(() => {
   isFilterRenderScheduled = false;
 
-  if (sourcePhotos.length > 0 && renderCallback) {
+  if (sourcePhotos.length > 0) {
     renderCallback(getFilteredPhotos());
   }
 }, FILTER_RENDER_DELAY);
 
 const setActiveFilterButton = (targetButtonElement) => {
-  const currentActiveButtonElement = filtersFormElement.querySelector('.img-filters__button--active');
-
-  if (currentActiveButtonElement) {
-    currentActiveButtonElement.classList.remove('img-filters__button--active');
-  }
-
+  activeButtonElement.classList.remove('img-filters__button--active');
   targetButtonElement.classList.add('img-filters__button--active');
+  activeButtonElement = targetButtonElement;
 };
 
 const onFiltersFormClick = (evt) => {
@@ -79,11 +77,8 @@ const setupFilters = (onFilterChange) => {
 
 const activateFilters = (photos) => {
   sourcePhotos = photos.slice();
+  discussedPhotos = sourcePhotos.slice().sort(comparePhotosByComments);
   filtersContainerElement.classList.remove('img-filters--inactive');
-
-  if (!renderCallback) {
-    return;
-  }
 
   if (activeFilter !== FilterType.DEFAULT && !isFilterRenderScheduled) {
     renderCallback(getFilteredPhotos());

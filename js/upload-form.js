@@ -1,6 +1,6 @@
 import { isEscapeKey } from './util.js';
-import { setupScale, resetScale } from './upload-scale.js';
-import { setupEffects, resetEffects } from './upload-effects.js';
+import { activateScale, deactivateScale } from './upload-scale.js';
+import { setupEffects, activateEffects, deactivateEffects } from './upload-effects.js';
 import { sendPhoto } from './api.js';
 import { showSuccessNotification, showErrorNotification, isNotificationOpen } from './notifications.js';
 
@@ -97,10 +97,6 @@ const isValidImageFile = (file) => {
 };
 
 const updatePreviewImage = (file) => {
-  if (currentPreviewUrl) {
-    URL.revokeObjectURL(currentPreviewUrl);
-  }
-
   currentPreviewUrl = URL.createObjectURL(file);
   previewImageElement.src = currentPreviewUrl;
 
@@ -115,10 +111,8 @@ const resetPreviewImage = () => {
     effectPreviewElement.style.removeProperty('background-image');
   });
 
-  if (currentPreviewUrl) {
-    URL.revokeObjectURL(currentPreviewUrl);
-    currentPreviewUrl = null;
-  }
+  URL.revokeObjectURL(currentPreviewUrl);
+  currentPreviewUrl = null;
 };
 
 const isTextFieldFocused = () => document.activeElement === hashtagsInputElement || document.activeElement === descriptionInputElement;
@@ -130,13 +124,15 @@ const toggleSubmitButton = (isDisabled) => {
 
 const closeUploadModal = () => {
   uploadFormElement.reset();
-  resetScale();
-  resetEffects();
+  deactivateScale();
+  deactivateEffects();
   resetPreviewImage();
   pristine.reset();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.removeEventListener('click', onCloseButtonClick);
+  uploadFormElement.removeEventListener('submit', onUploadFormSubmit);
 };
 
 function onDocumentKeydown(evt) {
@@ -146,29 +142,12 @@ function onDocumentKeydown(evt) {
   }
 }
 
-const openUploadModal = () => {
-  uploadOverlayElement.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
-
-const onUploadInputChange = () => {
-  const selectedFile = uploadInputElement.files[0];
-
-  if (!selectedFile || !isValidImageFile(selectedFile)) {
-    return;
-  }
-
-  updatePreviewImage(selectedFile);
-  openUploadModal();
-};
-
-const onCloseButtonClick = (evt) => {
+function onCloseButtonClick(evt) {
   evt.preventDefault();
   closeUploadModal();
-};
+}
 
-const onUploadFormSubmit = (evt) => {
+function onUploadFormSubmit(evt) {
   evt.preventDefault();
 
   if (!pristine.validate()) {
@@ -189,14 +168,32 @@ const onUploadFormSubmit = (evt) => {
     .finally(() => {
       toggleSubmitButton(false);
     });
+}
+
+const openUploadModal = () => {
+  activateScale();
+  activateEffects();
+  uploadOverlayElement.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.addEventListener('click', onCloseButtonClick);
+  uploadFormElement.addEventListener('submit', onUploadFormSubmit);
+};
+
+const onUploadInputChange = () => {
+  const selectedFile = uploadInputElement.files[0];
+
+  if (!selectedFile || !isValidImageFile(selectedFile)) {
+    return;
+  }
+
+  updatePreviewImage(selectedFile);
+  openUploadModal();
 };
 
 const setupUploadForm = () => {
-  setupScale();
   setupEffects();
   uploadInputElement.addEventListener('change', onUploadInputChange);
-  closeButtonElement.addEventListener('click', onCloseButtonClick);
-  uploadFormElement.addEventListener('submit', onUploadFormSubmit);
 };
 
 export { setupUploadForm };
