@@ -14,20 +14,19 @@ const successTemplateElement = document.querySelector('#success').content.queryS
 const errorTemplateElement = document.querySelector('#error').content.querySelector('.error');
 
 let activeNotificationElement = null;
+let activeCloseButtonElement = null;
 let activeInnerSelector = '';
 
 const isNotificationOpen = () => Boolean(activeNotificationElement);
 
 const closeNotification = () => {
-  if (!activeNotificationElement) {
-    return;
-  }
-
-  activeNotificationElement.remove();
-  activeNotificationElement = null;
-  activeInnerSelector = '';
+  activeCloseButtonElement.removeEventListener('click', onCloseButtonClick);
   document.removeEventListener('keydown', onDocumentKeydown);
   document.removeEventListener('click', onDocumentClick);
+  activeNotificationElement.remove();
+  activeNotificationElement = null;
+  activeCloseButtonElement = null;
+  activeInnerSelector = '';
 };
 
 function onDocumentKeydown(evt) {
@@ -43,15 +42,16 @@ function onDocumentClick(evt) {
   }
 }
 
-const onCloseButtonClick = () => {
+function onCloseButtonClick() {
   closeNotification();
-};
+}
 
 const showNotification = (templateElement, innerSelector, buttonSelector) => {
   const notificationElement = templateElement.cloneNode(true);
   const closeButtonElement = notificationElement.querySelector(buttonSelector);
 
   activeNotificationElement = notificationElement;
+  activeCloseButtonElement = closeButtonElement;
   activeInnerSelector = innerSelector;
 
   closeButtonElement.addEventListener('click', onCloseButtonClick);
